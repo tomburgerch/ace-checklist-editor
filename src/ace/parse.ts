@@ -50,8 +50,12 @@ function parseItem(line: string): AceItem {
   if (typeChar === "p" && rest[0] && /[cC]/.test(rest[0])) {
     type = "p";
     centered = true;
-    indent = 0;
-    rest = rest.slice(1);
+    rest = rest.slice(1); // consume the 'C' flag
+    // Parse indent digit if present after the C flag
+    if (rest[0] && /[0-9]/.test(rest[0])) {
+      indent = toIndent(rest[0]);
+      rest = rest.slice(1);
+    }
   } else {
     type = typeChar as AceItemType;
     indent = toIndent(rest[0] ?? "0");
@@ -324,7 +328,7 @@ export function encodeAceFile(file: AceFile): Uint8Array {
 
 export function renderItem(it: AceItem): string {
   if (it.type === "p" && it.centered) {
-    return `pC${it.prompt}`;
+    return `pC${it.indent}${it.prompt}`;
   }
   const base = `${it.type}${it.indent}${it.prompt}`;
   if (it.response != null && it.response !== "") return `${base}~${it.response}`;

@@ -38,6 +38,7 @@ export type EditorStore = {
   moveItem: (gi: number, ci: number, idx: number, dir: -1 | 1) => void;
   setItemType: (gi: number, ci: number, idx: number, type: AceItemType) => void;
   setItemField: (gi: number, ci: number, idx: number, field: keyof AceItem, value: string | number) => void;
+  setHeaderField: (field: keyof AceFile["header"], value: string) => void;
   setGroupName: (gi: number, name: string) => void;
   setChecklistName: (gi: number, ci: number, name: string) => void;
 
@@ -55,6 +56,9 @@ export type EditorStore = {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+
+  // Dirty tracking
+  dirty: boolean;
 };
 
 const MAX_UNDO = 50;
@@ -65,6 +69,7 @@ export function useEditorStore(): EditorStore {
   const [filename, setFilename] = useState("checklist.ace");
   const [selection, setSelection] = useState<Selection>(null);
   const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
 
   // Undo/redo stacks
   const [undoStack, setUndoStack] = useState<AceFile[]>([]);
@@ -126,6 +131,7 @@ export function useEditorStore(): EditorStore {
         lastUndoPushRef.current = now;
       }
       setRedoStack([]); // Clear redo on new edit
+      setDirty(true);
       const copy = structuredClone(ace);
       fn(copy);
       setAce(copy);
@@ -138,6 +144,7 @@ export function useEditorStore(): EditorStore {
     setFilename(name);
     setUndoStack([]);
     setRedoStack([]);
+    setDirty(false);
     // Select first group/checklist if available
     if (file.groups.length > 0 && file.groups[0].checklists.length > 0) {
       setSelection({
@@ -253,8 +260,11 @@ export function useEditorStore(): EditorStore {
       updateAce((copy) => {
         const it = copy.groups[gi].checklists[ci].items[idx];
         it.type = type;
-        if (type !== "r" && type !== "c") delete it.response;
-        else if (it.response === undefined) it.response = "DONE";
+        if (type === "r" || type === "c") {
+          if (it.response === undefined) it.response = "DONE";
+        } else {
+          delete it.response;
+        }
       });
     },
     [updateAce],
@@ -266,6 +276,15 @@ export function useEditorStore(): EditorStore {
         const it = copy.groups[gi].checklists[ci].items[idx];
         (it as Record<string, unknown>)[field] = value;
       }, true); // debounce: group rapid keystrokes into one undo entry
+    },
+    [updateAce],
+  );
+
+  const setHeaderField = useCallback(
+    (field: keyof AceFile["header"], value: string) => {
+      updateAce((copy) => {
+        copy.header[field] = value;
+      }, true); // debounce
     },
     [updateAce],
   );
@@ -391,7 +410,9 @@ export function useEditorStore(): EditorStore {
     setFilename,
     setSelection,
     setHighlightItemId,
+    dirty,
     updateAce,
+    setHeaderField,
     addGroup,
     removeGroup,
     addChecklist,

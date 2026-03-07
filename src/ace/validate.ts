@@ -18,7 +18,8 @@ export function validateAce(
       });
     }
     if (!constraints.allowCharsRegex.test(s)) {
-      const bad = s.replace(constraints.allowCharsRegex, "").slice(0, 5);
+      const charPattern = new RegExp(constraints.allowCharsRegex.source, "g");
+      const bad = s.replace(charPattern, "").slice(0, 5);
       issues.push({
         level: "error",
         path,
@@ -37,6 +38,16 @@ export function validateAce(
   checkLen(file.header.aircraftInfo, constraints.maxHeaderLineChars, "header.aircraftInfo");
   checkLen(file.header.manufacturerId, constraints.maxHeaderLineChars, "header.manufacturerId");
   checkLen(file.header.copyright, constraints.maxHeaderLineChars, "header.copyright");
+
+  if (file.groups.length > constraints.maxGroups) {
+    issues.push({
+      level: "warn",
+      path: "groups",
+      message: `Too many groups (${file.groups.length}/${constraints.maxGroups})`,
+      code: "TOO_MANY_GROUPS",
+      suggestions: [`Garmin avionics typically support up to ${constraints.maxGroups} groups`],
+    });
+  }
 
   const groupNames = new Set<string>();
   file.groups.forEach((g, gi) => {
@@ -62,6 +73,16 @@ export function validateAce(
 
     checkLen(g.name, constraints.maxGroupNameChars, `groups[${gi}].name`);
 
+    if (g.checklists.length > constraints.maxChecklistsPerGroup) {
+      issues.push({
+        level: "warn",
+        path: `groups[${gi}].checklists`,
+        message: `Too many checklists in group '${g.name}' (${g.checklists.length}/${constraints.maxChecklistsPerGroup})`,
+        code: "TOO_MANY_CHECKLISTS",
+        suggestions: [`Consider splitting into multiple groups (max ${constraints.maxChecklistsPerGroup} per group)`],
+      });
+    }
+
     const clNames = new Set<string>();
     g.checklists.forEach((cl, ci) => {
       if (!cl.name.trim()) {
@@ -85,6 +106,16 @@ export function validateAce(
       clNames.add(cl.name.toLowerCase());
 
       checkLen(cl.name, constraints.maxChecklistNameChars, `groups[${gi}].checklists[${ci}].name`);
+
+      if (cl.items.length > constraints.maxItemsPerChecklist) {
+        issues.push({
+          level: "warn",
+          path: `groups[${gi}].checklists[${ci}].items`,
+          message: `Too many items in checklist '${cl.name}' (${cl.items.length}/${constraints.maxItemsPerChecklist})`,
+          code: "TOO_MANY_ITEMS",
+          suggestions: [`Consider splitting into multiple checklists (max ${constraints.maxItemsPerChecklist} per checklist)`],
+        });
+      }
 
       cl.items.forEach((it, ii) => {
         const itemPath = `groups[${gi}].checklists[${ci}].items[${ii}]`;
