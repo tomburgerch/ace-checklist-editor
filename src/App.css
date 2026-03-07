@@ -541,6 +541,12 @@ body {
   border-color: var(--danger);
 }
 
+.headerEditorField input.field-readonly {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--panel);
+}
+
 /* ── Search filter ── */
 .searchFilter {
   margin-bottom: 12px;
