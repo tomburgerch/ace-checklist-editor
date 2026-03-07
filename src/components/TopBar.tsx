@@ -1,15 +1,31 @@
+import { useState } from "react";
 import { useEditor } from "../store/EditorContext";
-import { parseAceBytesResult, encodeAceFile } from "../ace/parse";
-import { downloadBytes } from "../io/download";
+import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/parse";
+import { downloadBytes, downloadBlob } from "../io/download";
 import { importDocx } from "../io/docxImport";
 import { exportDocx } from "../io/docxExport";
 
 export function TopBar() {
-  const { ace, filename, setFilename, loadFile, undo, redo, canUndo, canRedo } = useEditor();
+  const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo } = useEditor();
+  const [exporting, setExporting] = useState(false);
+
+  const confirmIfDirty = (): boolean => {
+    if (ace && dirty) {
+      return window.confirm("You have unsaved changes. Continue and lose them?");
+    }
+    return true;
+  };
+
+  const handleNewFile = () => {
+    if (!confirmIfDirty()) return;
+    loadFile(createBlankAceFile(), "checklist.ace");
+  };
 
   const handleLoadAce = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (!confirmIfDirty()) { e.target.value = ""; return; }
+
     const buf = new Uint8Array(await f.arrayBuffer());
     const result = parseAceBytesResult(buf);
 
@@ -45,6 +61,7 @@ export function TopBar() {
   const handleLoadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (!confirmIfDirty()) { e.target.value = ""; return; }
     try {
       const buf = await f.arrayBuffer();
       const aceFile = await importDocx(buf);
@@ -63,20 +80,16 @@ export function TopBar() {
   };
 
   const handleExportDocx = async () => {
-    if (!ace) return;
+    if (!ace || exporting) return;
+    setExporting(true);
     try {
       const blob = await exportDocx(ace);
       const exportName = filename.replace(/\.[^.]+$/, "") + ".docx";
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = exportName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadBlob(exportName, blob);
     } catch (err) {
       alert("Failed to export DOCX: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -86,10 +99,10 @@ export function TopBar() {
       <div className="actions">
         {ace && (
           <>
-            <button className="btn btn-subtle" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
+            <button className="btn btn-subtle" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
               ↩
             </button>
-            <button className="btn btn-subtle" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)">
+            <button className="btn btn-subtle" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
               ↪
             </button>
             <div className="filename-field">
@@ -98,11 +111,15 @@ export function TopBar() {
                 value={filename.replace(/\.[^.]+$/, "")}
                 onChange={(e) => setFilename(e.target.value + ".ace")}
                 title="Export filename"
+                aria-label="Export filename"
               />
               <span className="filename-ext">.ace</span>
             </div>
           </>
         )}
+        <button className="btn" onClick={handleNewFile} title="Create a new blank checklist">
+          New
+        </button>
         <label className="btn">
           Load .ace
           <input
@@ -124,8 +141,8 @@ export function TopBar() {
         <button className="btn" disabled={!ace} onClick={handleExportAce}>
           Export .ace
         </button>
-        <button className="btn" disabled={!ace} onClick={handleExportDocx}>
-          Export .docx
+        <button className="btn" disabled={!ace || exporting} onClick={handleExportDocx}>
+          {exporting ? "Exporting..." : "Export .docx"}
         </button>
       </div>
     </header>

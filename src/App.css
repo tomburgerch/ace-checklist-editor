@@ -48,13 +48,12 @@ body {
   align-items: center;
   justify-content: center;
   padding: 8px 10px;
-  border: 1px solid #2b3440;
+  border: none;
   border-radius: 8px;
   background: var(--panel2);
   color: var(--text);
   cursor: pointer;
   font-weight: 600;
-  border: none;
 }
 
 .btn:disabled {
@@ -495,4 +494,104 @@ body {
 
 .dupBtn:hover {
   color: var(--accent);
+}
+
+/* ── Header editor in sidebar ── */
+.headerEditor {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #232b36;
+}
+
+.headerEditorFields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.headerEditorField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.headerEditorField label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.headerEditorField input {
+  background: var(--panel2);
+  border: 1px solid #232b36;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 4px 6px;
+  outline: none;
+}
+
+.headerEditorField input:focus {
+  border-color: var(--accent);
+}
+
+.headerEditorField input.field-error {
+  border-color: var(--danger);
+}
+
+/* ── Search filter ── */
+.searchFilter {
+  margin-bottom: 12px;
+}
+
+.searchInput {
+  width: 100%;
+  background: var(--panel2);
+  border: 1px solid #232b36;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 6px 8px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  border-color: var(--accent);
+}
+
+.searchInput::placeholder {
+  color: var(--muted);
+}
+
+/* ── Responsive layout ── */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px auto 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid #232b36;
+    max-height: 40vh;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .row {
+    grid-template-columns: 120px 1fr 160px 48px;
+    gap: 6px;
+    padding: 6px 8px;
+  }
 }

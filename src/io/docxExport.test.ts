@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Document, Packer, Paragraph, Table } from "docx";
 import { parseAceBytes } from "../ace/parse";
 import { exportDocx } from "./docxExport";
 import type { AceFile, AceItem } from "../ace/types";

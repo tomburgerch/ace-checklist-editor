@@ -1,6 +1,21 @@
 import mammoth from "mammoth";
 import { uid } from "../ace/parse";
-import type { AceFile, AceChecklist, AceItem } from "../ace/types";
+import type { AceFile, AceChecklist, AceItem, AceItemType } from "../ace/types";
+
+/** Detect ACE item type from prompt text based on common prefixes. */
+function detectItemType(prompt: string): { type: AceItemType; cleanPrompt: string } {
+  const upper = prompt.toUpperCase();
+  if (upper.startsWith("WARNING:")) {
+    return { type: "w", cleanPrompt: prompt.slice(8).trim() };
+  }
+  if (upper.startsWith("CAUTION:")) {
+    return { type: "a", cleanPrompt: prompt.slice(8).trim() };
+  }
+  if (upper.startsWith("NOTE:")) {
+    return { type: "n", cleanPrompt: prompt.slice(5).trim() };
+  }
+  return { type: "r", cleanPrompt: prompt };
+}
 
 /**
  * Import a .docx file and convert it to an AceFile.
@@ -10,7 +25,7 @@ import type { AceFile, AceChecklist, AceItem } from "../ace/types";
  * - First row (single merged cell) = checklist name
  * - Data rows: 2-col → [prompt, response], 3-col → [mnemonic, prompt, response]
  * - Empty prompt+response rows are skipped
- * - All items default to type "r" (response)
+ * - Auto-detects WARNING:/CAUTION:/NOTE: prefixes and maps to correct item types
  * - All checklists are placed in a single "Imported" group
  */
 export async function importDocx(arrayBuffer: ArrayBuffer): Promise<AceFile> {
@@ -66,11 +81,12 @@ export async function importDocx(arrayBuffer: ArrayBuffer): Promise<AceFile> {
         // Single cell — could be a section header or note
         const text = (cells[0].textContent ?? "").trim();
         if (text) {
+          const { type, cleanPrompt } = detectItemType(text);
           items.push({
             id: uid(),
-            type: "t",
+            type: type === "r" ? "t" : type,
             indent: 0,
-            prompt: text.slice(0, 48),
+            prompt: cleanPrompt.slice(0, 48),
           });
         }
         continue;
@@ -79,13 +95,17 @@ export async function importDocx(arrayBuffer: ArrayBuffer): Promise<AceFile> {
       // Skip empty rows
       if (!prompt && !response) continue;
 
+      // Auto-detect item type from prompt prefix
+      const { type, cleanPrompt } = detectItemType(prompt);
+      const hasResponse = type === "r" || type === "c";
+
       // Truncate to ACE limits
       items.push({
         id: uid(),
-        type: "r",
+        type,
         indent: 0,
-        prompt: prompt.slice(0, 48),
-        response: response.slice(0, 24),
+        prompt: cleanPrompt.slice(0, 48),
+        ...(hasResponse ? { response: response.slice(0, 24) } : {}),
       });
     }
 
@@ -111,12 +131,13 @@ export async function importDocx(arrayBuffer: ArrayBuffer): Promise<AceFile> {
     doc.body.querySelectorAll("p, li").forEach((el) => {
       const text = (el.textContent ?? "").trim();
       if (text) {
+        const { type, cleanPrompt } = detectItemType(text);
         fallbackChecklist.items.push({
           id: uid(),
-          type: "r",
+          type,
           indent: 0,
-          prompt: text.slice(0, 48),
-          response: "",
+          prompt: cleanPrompt.slice(0, 48),
+          ...(type === "r" ? { response: "" } : {}),
         });
       }
     });

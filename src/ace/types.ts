@@ -71,7 +71,10 @@ export type AceErrorCode =
   | "EMPTY_CHECKLIST_NAME"
   | "EMPTY_PROMPT"
   | "DUPLICATE_GROUP_NAME"
-  | "DUPLICATE_CHECKLIST_NAME";
+  | "DUPLICATE_CHECKLIST_NAME"
+  | "TOO_MANY_GROUPS"
+  | "TOO_MANY_CHECKLISTS"
+  | "TOO_MANY_ITEMS";
 
 export type AceParseError = {
   code: AceErrorCode;
@@ -95,6 +98,9 @@ export type AceConstraints = {
   maxChecklistNameChars: number;
   maxPromptChars: number;
   maxResponseChars: number;
+  maxGroups: number;
+  maxChecklistsPerGroup: number;
+  maxItemsPerChecklist: number;
   allowCharsRegex: RegExp; // post-CP1252 decoding validation
 };
 
@@ -104,6 +110,9 @@ export const DEFAULT_CONSTRAINTS: AceConstraints = {
   maxChecklistNameChars: 32,
   maxPromptChars: 48,
   maxResponseChars: 24,
+  maxGroups: 20,
+  maxChecklistsPerGroup: 30,
+  maxItemsPerChecklist: 100,
   // printable ASCII + common punctuation; real limit is CP1252. This regex is just UI validation.
   allowCharsRegex: /^[\t\r\n\x20-\x7E\u00A0-\u00FF]*$/,
 };

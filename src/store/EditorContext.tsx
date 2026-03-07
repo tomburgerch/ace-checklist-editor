@@ -3,6 +3,7 @@ import { useEditorStore, type EditorStore } from "./useEditorStore";
 
 const EditorContext = createContext<EditorStore>(null!);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useEditor(): EditorStore {
   return useContext(EditorContext);
 }

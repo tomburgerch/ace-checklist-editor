@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { AceItemType } from "../ace/types";
@@ -9,7 +10,7 @@ type Props = {
   idx: number;
 };
 
-export function ChecklistItemRow({ gi, ci, idx }: Props) {
+export const ChecklistItemRow = memo(function ChecklistItemRow({ gi, ci, idx }: Props) {
   const {
     ace,
     issuesByPath,
@@ -55,15 +56,17 @@ export function ChecklistItemRow({ gi, ci, idx }: Props) {
         (isHighlighted ? " row-highlight" : "")
       }
       data-item-id={item.id}
+      role="listitem"
     >
       <div className="itemControls">
-        <span className="dragHandle" {...attributes} {...listeners} title="Drag to reorder">
+        <span className="dragHandle" {...attributes} {...listeners} title="Drag to reorder" aria-label="Drag to reorder">
           ⠿
         </span>
         <select
           className="typeSelect"
           value={item.type}
           onChange={(e) => setItemType(gi, ci, idx, e.target.value as AceItemType)}
+          aria-label="Item type"
         >
           <option value="r">R (Resp)</option>
           <option value="c">C (Check)</option>
@@ -82,6 +85,7 @@ export function ChecklistItemRow({ gi, ci, idx }: Props) {
           onChange={(e) =>
             setItemField(gi, ci, idx, "indent", parseInt(e.target.value) || 0)
           }
+          aria-label="Indent level"
         />
       </div>
       <div className="cellLeft">
@@ -91,6 +95,7 @@ export function ChecklistItemRow({ gi, ci, idx }: Props) {
           placeholder="Prompt..."
           title={promptIssues.map((i) => i.message).join("\n") || undefined}
           onChange={(e) => setItemField(gi, ci, idx, "prompt", e.target.value)}
+          aria-label="Item prompt"
         />
       </div>
       <div className="cellRight">
@@ -101,19 +106,20 @@ export function ChecklistItemRow({ gi, ci, idx }: Props) {
             placeholder="Response..."
             title={responseIssues.map((i) => i.message).join("\n") || undefined}
             onChange={(e) => setItemField(gi, ci, idx, "response", e.target.value)}
+            aria-label="Item response"
           />
         ) : (
           <span className="muted">—</span>
         )}
       </div>
       <div className="itemActions">
-        <button title="Add After" onClick={() => addItem(gi, ci, idx)}>
+        <button title="Add After" onClick={() => addItem(gi, ci, idx)} aria-label="Add item after">
           +
         </button>
-        <button title="Remove" className="danger" onClick={() => removeItem(gi, ci, idx)}>
+        <button title="Remove" className="danger" onClick={() => removeItem(gi, ci, idx)} aria-label="Remove item">
           ×
         </button>
       </div>
     </div>
   );
-}
+});

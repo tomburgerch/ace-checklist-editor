@@ -4,7 +4,18 @@ import { encodeAceFile } from "../ace/parse";
 import { downloadBytes } from "../io/download";
 
 export function useKeyboardShortcuts() {
-  const { ace, filename, undo, redo } = useEditor();
+  const { ace, filename, dirty, undo, redo } = useEditor();
+
+  // Warn before closing with unsaved changes
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (ace && dirty) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [ace, dirty]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
