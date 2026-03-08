@@ -1,8 +1,50 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_CONSTRAINTS } from "../ace/types";
 import type { AceFile, AceItem, AceItemType, AceValidationIssue } from "../ace/types";
 import { uid } from "../ace/parse";
 import { validateAce } from "../ace/validate";
+
+// ── LocalStorage persistence ─────────────────────────────────────
+const STORAGE_KEY = "ace-editor-state";
+
+/** Serialize AceFile to a JSON-safe object (Uint8Array → number[]) */
+function serializeAceFile(ace: AceFile): unknown {
+  return {
+    ...ace,
+    prefixBytes: Array.from(ace.prefixBytes),
+    suffixBytes: Array.from(ace.suffixBytes),
+  };
+}
+
+/** Deserialize AceFile from stored JSON (number[] → Uint8Array) */
+function deserializeAceFile(obj: Record<string, unknown>): AceFile {
+  return {
+    ...obj,
+    prefixBytes: new Uint8Array(obj.prefixBytes as number[]),
+    suffixBytes: new Uint8Array(obj.suffixBytes as number[]),
+  } as AceFile;
+}
+
+function saveToLocalStorage(ace: AceFile, filename: string) {
+  try {
+    const data = JSON.stringify({ ace: serializeAceFile(ace), filename });
+    localStorage.setItem(STORAGE_KEY, data);
+  } catch {
+    // Silently ignore storage errors (quota, private mode, etc.)
+  }
+}
+
+function loadFromLocalStorage(): { ace: AceFile; filename: string } | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data?.ace?.header || !data?.ace?.groups) return null;
+    return { ace: deserializeAceFile(data.ace), filename: data.filename };
+  } catch {
+    return null;
+  }
+}
 
 export type Selection = { groupId: string; checklistId: string } | null;
 
@@ -65,9 +107,18 @@ const MAX_UNDO = 50;
 const DEBOUNCE_MS = 500; // Group rapid text edits into one undo entry
 
 export function useEditorStore(): EditorStore {
-  const [ace, setAce] = useState<AceFile | null>(null);
-  const [filename, setFilename] = useState("checklist.ace");
-  const [selection, setSelection] = useState<Selection>(null);
+  // Restore from localStorage on initial mount
+  const restored = useRef(loadFromLocalStorage());
+
+  const [ace, setAce] = useState<AceFile | null>(restored.current?.ace ?? null);
+  const [filename, setFilename] = useState(restored.current?.filename ?? "checklist.ace");
+  const [selection, setSelection] = useState<Selection>(() => {
+    const file = restored.current?.ace;
+    if (file && file.groups.length > 0 && file.groups[0].checklists.length > 0) {
+      return { groupId: file.groups[0].id, checklistId: file.groups[0].checklists[0].id };
+    }
+    return null;
+  });
   const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -157,6 +208,13 @@ export function useEditorStore(): EditorStore {
       setSelection(null);
     }
   }, []);
+
+  // Persist ace + filename to localStorage whenever they change
+  useEffect(() => {
+    if (ace) {
+      saveToLocalStorage(ace, filename);
+    }
+  }, [ace, filename]);
 
   const addGroup = useCallback(() => {
     updateAce((copy) => {

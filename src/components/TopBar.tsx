@@ -1,14 +1,23 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useEditor } from "../store/EditorContext";
 import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/parse";
 import { downloadBytes, downloadBlob } from "../io/download";
 import { importDocx } from "../io/docxImport";
 import { exportDocx } from "../io/docxExport";
 import { exportPdf } from "../io/pdfExport";
+import { ExportDialog } from "./ExportDialog";
+
+type ExportDialogState = {
+  extension: string;
+  handler: (exportName: string) => void;
+} | null;
 
 export function TopBar() {
   const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo } = useEditor();
   const [exporting, setExporting] = useState(false);
+  const [exportDialog, setExportDialog] = useState<ExportDialogState>(null);
+
+  const baseName = filename.replace(/\.[^.]+$/, "");
 
   const confirmIfDirty = (): boolean => {
     if (ace && dirty) {
@@ -74,95 +83,128 @@ export function TopBar() {
     e.target.value = "";
   };
 
-  const handleExportAce = () => {
+  // ── Export handlers (open dialog instead of direct download) ──
+
+  const openExportAce = useCallback(() => {
     if (!ace) return;
-    const exportName = filename.replace(/\.[^.]+$/, "") + ".ace";
-    downloadBytes(exportName, encodeAceFile(ace));
+    setExportDialog({
+      extension: ".ace",
+      handler: (exportName: string) => {
+        downloadBytes(exportName, encodeAceFile(ace));
+      },
+    });
+  }, [ace]);
+
+  const openExportDocx = useCallback(() => {
+    if (!ace || exporting) return;
+    setExportDialog({
+      extension: ".docx",
+      handler: async (exportName: string) => {
+        setExporting(true);
+        try {
+          const blob = await exportDocx(ace);
+          downloadBlob(exportName, blob);
+        } catch (err) {
+          alert("Failed to export DOCX: " + (err instanceof Error ? err.message : String(err)));
+        } finally {
+          setExporting(false);
+        }
+      },
+    });
+  }, [ace, exporting]);
+
+  const openExportPdf = useCallback(() => {
+    if (!ace || exporting) return;
+    setExportDialog({
+      extension: ".pdf",
+      handler: async (exportName: string) => {
+        setExporting(true);
+        try {
+          const blob = await exportPdf(ace);
+          downloadBlob(exportName, blob);
+        } catch (err) {
+          alert("Failed to export PDF: " + (err instanceof Error ? err.message : String(err)));
+        } finally {
+          setExporting(false);
+        }
+      },
+    });
+  }, [ace, exporting]);
+
+  const handleExportConfirm = (fullName: string) => {
+    const handler = exportDialog?.handler;
+    setExportDialog(null);
+    handler?.(fullName);
   };
 
-  const handleExportDocx = async () => {
-    if (!ace || exporting) return;
-    setExporting(true);
-    try {
-      const blob = await exportDocx(ace);
-      const exportName = filename.replace(/\.[^.]+$/, "") + ".docx";
-      downloadBlob(exportName, blob);
-    } catch (err) {
-      alert("Failed to export DOCX: " + (err instanceof Error ? err.message : String(err)));
-    } finally {
-      setExporting(false);
-    }
-  };
-
-  const handleExportPdf = async () => {
-    if (!ace || exporting) return;
-    setExporting(true);
-    try {
-      const blob = await exportPdf(ace);
-      const exportName = filename.replace(/\.[^.]+$/, "") + ".pdf";
-      downloadBlob(exportName, blob);
-    } catch (err) {
-      alert("Failed to export PDF: " + (err instanceof Error ? err.message : String(err)));
-    } finally {
-      setExporting(false);
-    }
+  const handleExportCancel = () => {
+    setExportDialog(null);
   };
 
   return (
-    <header className="topbar">
-      <div className="title">Garmin .ACE Editor</div>
-      <div className="actions">
-        {ace && (
-          <>
-            <button className="btn btn-subtle" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
-              ↩
-            </button>
-            <button className="btn btn-subtle" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
-              ↪
-            </button>
-            <div className="filename-field">
-              <input
-                className="filename-input"
-                value={filename.replace(/\.[^.]+$/, "")}
-                onChange={(e) => setFilename(e.target.value + ".ace")}
-                title="Export filename"
-                aria-label="Export filename"
-              />
-              <span className="filename-ext">.ace</span>
-            </div>
-          </>
-        )}
-        <button className="btn" onClick={handleNewFile} title="Create a new blank checklist">
-          New
-        </button>
-        <label className="btn">
-          Load .ace
-          <input
-            type="file"
-            accept=".ace,application/octet-stream"
-            style={{ display: "none" }}
-            onChange={handleLoadAce}
-          />
-        </label>
-        <label className="btn">
-          Import .docx
-          <input
-            type="file"
-            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            style={{ display: "none" }}
-            onChange={handleLoadDocx}
-          />
-        </label>
-        <button className="btn" disabled={!ace} onClick={handleExportAce}>
-          Export .ace
-        </button>
-        <button className="btn" disabled={!ace || exporting} onClick={handleExportDocx}>
-          {exporting ? "Exporting..." : "Export .docx"}
-        </button>
-        <button className="btn" disabled={!ace || exporting} onClick={handleExportPdf}>
-          {exporting ? "Exporting..." : "Export .pdf"}
-        </button>
-      </div>
-    </header>
+    <>
+      <header className="topbar">
+        <div className="title">Garmin .ACE Editor</div>
+        <div className="actions">
+          {ace && (
+            <>
+              <button className="btn btn-subtle" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+                ↩
+              </button>
+              <button className="btn btn-subtle" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+                ↪
+              </button>
+              <div className="filename-field">
+                <input
+                  className="filename-input"
+                  value={filename.replace(/\.[^.]+$/, "")}
+                  onChange={(e) => setFilename(e.target.value + ".ace")}
+                  title="Export filename"
+                  aria-label="Export filename"
+                />
+                <span className="filename-ext">.ace</span>
+              </div>
+            </>
+          )}
+          <button className="btn" onClick={handleNewFile} title="Create a new blank checklist">
+            New
+          </button>
+          <label className="btn">
+            Load .ace
+            <input
+              type="file"
+              accept=".ace,application/octet-stream"
+              style={{ display: "none" }}
+              onChange={handleLoadAce}
+            />
+          </label>
+          <label className="btn">
+            Import .docx
+            <input
+              type="file"
+              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              style={{ display: "none" }}
+              onChange={handleLoadDocx}
+            />
+          </label>
+          <button className="btn" disabled={!ace} onClick={openExportAce}>
+            Export .ace
+          </button>
+          <button className="btn" disabled={!ace || exporting} onClick={openExportDocx}>
+            {exporting ? "Exporting..." : "Export .docx"}
+          </button>
+          <button className="btn" disabled={!ace || exporting} onClick={openExportPdf}>
+            {exporting ? "Exporting..." : "Export .pdf"}
+          </button>
+        </div>
+      </header>
+      <ExportDialog
+        open={exportDialog !== null}
+        defaultName={baseName}
+        extension={exportDialog?.extension ?? ""}
+        onConfirm={handleExportConfirm}
+        onCancel={handleExportCancel}
+      />
+    </>
   );
 }
