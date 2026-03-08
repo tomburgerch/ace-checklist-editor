@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useEditor } from "../store/EditorContext";
 import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/parse";
 import { downloadBytes, downloadBlob } from "../io/download";
@@ -12,10 +12,47 @@ type ExportDialogState = {
   handler: (exportName: string) => void;
 } | null;
 
+type Theme = "light" | "dark" | "system";
+
+function getInitialTheme(): Theme {
+  try {
+    const stored = localStorage.getItem("ace-editor-theme");
+    if (stored === "light" || stored === "dark" || stored === "system") return stored;
+  } catch { /* ignore */ }
+  return "system";
+}
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement;
+  if (theme === "system") {
+    root.removeAttribute("data-theme");
+  } else {
+    root.setAttribute("data-theme", theme);
+  }
+}
+
 export function TopBar() {
   const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo } = useEditor();
   const [exporting, setExporting] = useState(false);
   const [exportDialog, setExportDialog] = useState<ExportDialogState>(null);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+
+  // Apply theme on mount and whenever it changes
+  useEffect(() => {
+    applyTheme(theme);
+    try { localStorage.setItem("ace-editor-theme", theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  const cycleTheme = () => {
+    setTheme((prev) => {
+      if (prev === "light") return "dark";
+      if (prev === "dark") return "system";
+      return "light";
+    });
+  };
+
+  const themeIcon = theme === "light" ? "\u2600\uFE0F" : theme === "dark" ? "\uD83C\uDF19" : "\uD83D\uDCBB";
+  const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
 
   const baseName = filename.replace(/\.[^.]+$/, "");
 
@@ -195,6 +232,14 @@ export function TopBar() {
           </button>
           <button className="btn" disabled={!ace || exporting} onClick={openExportPdf}>
             {exporting ? "Exporting..." : "Export .pdf"}
+          </button>
+          <button
+            className="theme-toggle"
+            onClick={cycleTheme}
+            title={`Theme: ${themeLabel} (click to cycle)`}
+            aria-label={`Theme: ${themeLabel}`}
+          >
+            {themeIcon}
           </button>
         </div>
       </header>
