@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor } from "../store/EditorContext";
 import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/parse";
 import { downloadBytes, downloadBlob } from "../io/download";
-import { importDocx } from "../io/docxImport";
 import { exportDocx } from "../io/docxExport";
 import { exportPdf } from "../io/pdfExport";
 import { ExportDialog } from "./ExportDialog";
+
+const TEMPLATES = [
+  { label: "Sling 4 TSi (POH)", file: "sling-4-tsi.ace" },
+  { label: "Sling LSA (POH)", file: "sling-lsa.ace" },
+  { label: "Sling 2 (POH)", file: "sling-2.ace" },
+  { label: "Sling 4 (POH)", file: "sling-4.ace" },
+  { label: "Sling 4 HW (POH)", file: "sling-4-hw.ace" },
+];
 
 type ExportDialogState = {
   extension: string;
@@ -36,12 +43,33 @@ export function TopBar() {
   const [exporting, setExporting] = useState(false);
   const [exportDialog, setExportDialog] = useState<ExportDialogState>(null);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [showNewMenu, setShowNewMenu] = useState(false);
+  const newMenuRef = useRef<HTMLDivElement>(null);
 
   // Apply theme on mount and whenever it changes
   useEffect(() => {
     applyTheme(theme);
     try { localStorage.setItem("ace-editor-theme", theme); } catch { /* ignore */ }
   }, [theme]);
+
+  // Close the New menu when clicking outside
+  useEffect(() => {
+    if (!showNewMenu) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (newMenuRef.current && !newMenuRef.current.contains(e.target as Node)) {
+        setShowNewMenu(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowNewMenu(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [showNewMenu]);
 
   const cycleTheme = () => {
     setTheme((prev) => {
@@ -63,9 +91,28 @@ export function TopBar() {
     return true;
   };
 
-  const handleNewFile = () => {
+  const handleNewBlank = () => {
     if (!confirmIfDirty()) return;
+    setShowNewMenu(false);
     loadFile(createBlankAceFile(), "checklist.ace");
+  };
+
+  const handleLoadTemplate = async (templateFile: string) => {
+    if (!confirmIfDirty()) return;
+    setShowNewMenu(false);
+    try {
+      const resp = await fetch(`/templates/${templateFile}`);
+      if (!resp.ok) throw new Error(`Failed to fetch template: ${resp.status}`);
+      const buf = new Uint8Array(await resp.arrayBuffer());
+      const result = parseAceBytesResult(buf);
+      if (!result.file) {
+        alert("Failed to parse template file.");
+        return;
+      }
+      loadFile(result.file, templateFile);
+    } catch (err) {
+      alert("Failed to load template: " + (err instanceof Error ? err.message : String(err)));
+    }
   };
 
   const handleLoadAce = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -102,21 +149,6 @@ export function TopBar() {
     }
 
     loadFile(result.file, f.name);
-    e.target.value = "";
-  };
-
-  const handleLoadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!confirmIfDirty()) { e.target.value = ""; return; }
-    try {
-      const buf = await f.arrayBuffer();
-      const aceFile = await importDocx(buf);
-      const aceName = f.name.replace(/\.docx$/i, ".ace");
-      loadFile(aceFile, aceName);
-    } catch (err) {
-      alert("Failed to import DOCX: " + (err instanceof Error ? err.message : String(err)));
-    }
     e.target.value = "";
   };
 
@@ -203,9 +235,22 @@ export function TopBar() {
               </div>
             </>
           )}
-          <button className="btn" onClick={handleNewFile} title="Create a new blank checklist">
-            New
-          </button>
+          <div className="new-menu-wrapper" ref={newMenuRef}>
+            <button className="btn" onClick={() => setShowNewMenu((v) => !v)} title="Create a new checklist">
+              New ▾
+            </button>
+            {showNewMenu && (
+              <div className="new-menu">
+                <button onClick={handleNewBlank}>Blank Checklist</button>
+                <div className="new-menu-divider" />
+                {TEMPLATES.map((t) => (
+                  <button key={t.file} onClick={() => handleLoadTemplate(t.file)}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <label className="btn">
             Load .ace
             <input
@@ -213,15 +258,6 @@ export function TopBar() {
               accept=".ace,application/octet-stream"
               style={{ display: "none" }}
               onChange={handleLoadAce}
-            />
-          </label>
-          <label className="btn">
-            Import .docx
-            <input
-              type="file"
-              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              style={{ display: "none" }}
-              onChange={handleLoadDocx}
             />
           </label>
           <button className="btn" disabled={!ace} onClick={openExportAce}>

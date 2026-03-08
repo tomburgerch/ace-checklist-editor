@@ -1,0 +1,440 @@
+GARMIN CHECKLIST PN 000-00000-00 V01.00
+Sling 2
+
+Sling Aircraft
+POH Rev 2.8
+<0Emergency Procedures
+(0Eng Fail During Takeoff
+r0Throttle~IDLE
+r0Magnetos / Ignition~OFF
+r0Brakes~APPLY AS NEEDED
+n0with airplane under control -
+r0Master Switch~OFF
+r0Fuel Selector~OFF
+r0Electric Fuel Pump~OFF
+)
+(0Eng Fail After Takeoff
+r0Airspeed~72 KIAS (BEST GLIDE)
+r0Landing Area~LOCATE
+r0Flaps~AS NEEDED
+n0before touch down -
+r0Magnetos / Ignition~OFF
+r0Master~OFF
+r0Fuel Selector~OFF
+r0Electric Fuel Pump~OFF
+)
+(0Eng Fail During Flight
+r0Airspeed~72 KIAS
+r0Landing Area~CLEAR GROUND
+r0Air Start~COMMENCE
+n0If engine successfully restarts -
+r0Continue~PROCEED WITH CAUTION
+r0Land~AS SOON AS POSSIBLE
+n0If engine fails to restart -
+r0Land~FORCED LANDING
+)
+(0Air-Start
+r0Electric Fuel Pump~ON
+r0Fuel Selector~UNUSED/FULLEST TANK
+r0Throttle~MIDDLE POSITION
+r0Master Switch~CHECK ON
+r0Magnetos / Ignition~CHECK BOTH ON
+r0Starter~ENGAGE
+n0after positive start -
+r0Electric Fuel Pump~OFF
+n0If engine fails to restart -
+r0Forced Landing~AS PER 3.5.1
+)
+(0Irregular Engine RPM
+r0Magneto Switches~VERIFY BOTH ON
+r0Throttle~VERIFY POSITION
+r0Engine/Fuel Quantity~CHECK
+r0Electric Fuel Pump~ON
+n0If engine continues to run rough -
+r0Fuel Selector~CHANGE (IF NOT DRY)
+n0If engine continues to run rough -
+r0Fuel Selector~CHANGE TO FULLEST
+r0Land~AS SOON AS POSSIBLE
+)
+(0Low Fuel Pressure
+r0Fuel Quantity~CHECK
+r0Electric Fuel Pump~ON
+n0If fuel pressure remains low -
+r0Fuel Selector~CHANGE (IF NOT DRY)
+r0Throttle~DECREASE IF POSSIBLE
+n0If fuel pressure remains low -
+r0Land~AS SOON AS POSSIBLE
+)
+(0Low Oil Pressure
+r0Oil Temperature~CHECK
+n0If oil temp is high or increasing -
+r0Airspeed~72 KIAS
+n0If oil press low or temp high -
+r0Land~AS SOON AS POSSIBLE
+)
+(0Emerg Landing w/o Power
+r0Speed~72 KIAS (BEST GLIDE)
+r0Trim~FOR BEST GLIDE SPEED
+r0Landing Location~LOCATE
+r0Safety Harness~TIGHTEN
+r0Engine Restart~ATTEMPT IF TIME
+r0Flaps~AS NEEDED
+r0Communication~REPORT IF TIME
+r0Passenger~BRIEF
+n0Immediately before touchdown -
+r0Fuel Selector~OFF
+r0Electric Fuel Pump~OFF
+r0Magnetos / Ignition~OFF
+r0Master Switch~OFF
+)
+(0Precautionary Landing
+r0Landing Area~CHOOSE
+r0Wind Direction~DETERMINE
+r0Radio~REPORT INTENT/LOCATION
+r0Landing Area~INSPECT PER PROC.
+r0Approach~INCREASED IDLE
+r0Flaps~FULL
+r0Power~IDLE OVER THRESHOLD
+n0after stopping -
+r0All Switches~OFF
+r0Fuel Selector~OFF
+)
+(0Flat Tyre / Damaged Wheel
+r0Approach~NORMAL
+r0Airspeed at flare~SLOWEST PRACTICAL
+n0If nosewheel is damaged / flat -
+r0Nosewheel~KEEP OFF GROUND
+)
+(0Eng Fire Ground (Start)
+r0Starter~RELEASE
+r0Fuel Selector~CLOSE
+r0Throttle~IDLE
+r0Magnetos / Ignition~OFF
+r0Master~OFF
+r0Fire Extinguisher~RETRIEVE
+c0Exit Aircraft
+c0Extinguish Fire
+)
+(0Eng Fire on Ground
+r0Cabin Heat~CLOSE
+r0Fuel Selector~CLOSE
+r0Throttle~IDLE
+r0Magnetos / Ignition~OFF
+r0Master~OFF
+r0Fire Extinguisher~RETRIEVE
+c0Exit Aircraft
+c0Extinguish Fire
+)
+(0Eng Fire Takeoff Run
+r0Throttle~IDLE
+r0Brakes~STOP THE AIRCRAFT
+r0Cabin Heat~CLOSE
+r0Fuel Selector~CLOSE
+r0Electric Fuel Pump~OFF
+r0Magnetos / Ignition~OFF
+r0Master~OFF
+r0Fire Extinguisher~RETRIEVE
+c0Exit Aircraft
+c0Extinguish Fire
+)
+(0Eng Fire in Flight
+r0Cabin Heat~CLOSE
+r0Fuel Selector~CLOSE
+r0Throttle~FULL POWER
+r0Magnetos / Ignition~OFF (AFTER CARBS)
+r0Electric Fuel Pump~OFF
+r0Landing Area~CHOOSE
+r0Emergency Landing~AS PER 3.5.1
+r0Fire Extinguisher~RETRIEVE
+c0Exit Aircraft
+c0Extinguish Fire
+w0Do not attempt to re-start engine!
+)
+(0Electrical Fire in Flight
+r0Master~OFF
+r0Cabin Heat~CLOSE
+r0Extinguisher~USE IF POSSIBLE
+r0Ventilate Cabin~OPEN VENTS
+n0If fire is extinguished -
+r0Precautionary Landing~EXECUTE ASAP
+n0If fire is NOT extinguished -
+r0Forced Landing~EXECUTE
+)
+(0Cabin Fire
+r0Cabin Heat~CLOSE
+r0Extinguisher~USE IF POSSIBLE
+r0Ventilate Cabin~OPEN VENTS
+n0If fire is extinguished -
+r0Precautionary Landing~CONSIDER
+n0If fire is NOT extinguished -
+r0Forced Landing~EXECUTE
+)
+(0Spin Recovery
+w0Intentional spins are prohibited.
+r0Throttle~IDLE
+r0Lateral Control~AILERONS NEUTRAL
+r0Yaw Control~FULL OPP DIR OF SPIN
+r0Yaw Control~NEUTRAL WHEN STOPPED
+r0Longitudinal Control~RECOVER FROM DIVE
+)
+(0Flat Spin Recovery
+r0Throttle~FULL POWER
+r0Lateral Control~AILERONS NEUTRAL
+r0Yaw Control~FULL OPP DIR OF SPIN
+r0Yaw Control~NEUTRAL WHEN STOPPED
+r0Throttle~IDLE
+r0Longitudinal Control~RECOVER FROM DIVE
+)
+(0Carburetor Icing
+r0Speed~75 KIAS
+r0Throttle~1/3 POWER
+c0If possible leave the icing area
+r0Engine Power~INCREASE AFTER 1-2 MIN
+n0If power not recovered -
+r0Land~NEAREST AIRFIELD / PREC.
+)
+(0Engine Vibration / Rough
+r0Engine RPM~SET MIN VIBRATION
+r0Precautionary Landing~EXECUTE
+)
+(0EFIS System Failure
+r0Straight and Level Flight~MAINTAIN
+r0EFIS Main Switch~OFF
+r0EFIS Back-Up Switch~OFF
+n0Wait for 3 seconds -
+r0EFIS Main Switch~ON
+r0EFIS Back-Up~ON
+n0Wait 15 sec for system to boot -
+r0EFIS Functionality~CONFIRM
+n0If EFIS still not working -
+r0Land~AS SOON AS POSSIBLE
+)
+(0Alternator Failure
+r0EFIS Main Switch~OFF
+r0Non-Essential Equipment~ALL OFF
+r0Auxiliary Fuel Pump~OFF
+r0Autopilot~OFF
+r0EFIS Brightness~MINIMUM
+r0Radio Communication~MINIMUM
+r0Land~AS SOON AS POSSIBLE
+)
+(0Main Bus Power Failure
+r0EFIS Battery Backup~ON
+r0Main Bus Equipment~ALL OFF
+r0Land~AS SOON AS POSSIBLE
+)
+>
+<0Normal Procedures
+(0Preflight - Cabin
+r0Magnetos / Ignition~OFF
+r0Master Switch~ON
+r0Fuel~VERIFY QUANTITY
+r0Flaps~FULL DOWN
+r0Master Switch~OFF
+r0Avionics~VERIFY CONDITION
+r0Controls~CHECK FULL/FREE MVMT
+r0Safety Harnesses~CHECK CONDITION
+r0Seats~CHECK COND/SECURITY
+r0Canopy~CHECK COND/CLEAN
+r0Cockpit~SECURE LOOSE OBJECTS
+r0Fire Extinguisher~VERIFY PRESENT/VALID
+r0Documentation~VERIFY PRESENT/VALID
+)
+(0Preflight - Fuselage
+r0Surface Condition~CHECK
+r0Cowling Attachment~CHECK
+r0Wing/Fuselage Fairings~CHECK
+r0Empennage Fairings~CHECK
+r0Antenna/e~CHECK COND/SECURITY
+r0Luggage Compart. Door~CLOSED / LOCKED
+)
+(0Preflight - Empennage
+r0Tie-down Rope~REMOVED
+r0Horiz & Vert Stabilizers~CHECK CONDITION
+r0Elevator and Tab~CHECK COND/MOVEMENT
+r0Rudder~CHECK COND/MOVEMENT
+r0Hinges, Horns, Pushrods~CHECK COND/SECURITY
+r0Strobe Light~CHECK CONDITION
+)
+(0Preflight - Right Wing
+r0Wheel Fairing~CHECK SECURITY/CRACKS
+r0Wheel and Brakes~CHECK CONDITION
+r0Wheel Strut~CHECK COND/CRACKS
+r0Leading Edge Condition~CHECK
+r0Taxi/Landing Light Lens~CHECK COND/CRACKS
+r0Fuel Vent (under wing)~CHECK UNOBSTRUCTED
+r0Wing Trailing Edge~CHECK CONDITION
+r0Aileron~CHECK SECUR/MOVEMENT
+r0Aileron Hng/Horn/Pushrod~CHECK COND/SECURITY
+r0Flap Hng/Horn/Pushrod~CHECK COND/SECURITY
+r0Wingtip~CHECK CONDITION
+r0Strobe/Nav Light and Lens~CHECK COND/CRACKS
+)
+(0Preflight - Nose & Gear
+r0Engine Cowling~CHECK COND/SECURITY
+r0Propeller and Spinner~CHECK COND/SECURITY
+r0Air Intakes~CHECK COND/OBSTRUCT
+r0Radiators~CHECK CONDITION
+r0Engine Mount and Exhaust~CHECK CONDITION
+r0Oil and Coolant~CHECK LEVELS
+r0Fuel and Elect System~VISUAL INSPECTION
+r0Parachute Cover~CHECK SECURITY (IF FIT)
+r0Nose Wheel~CHECK CONDITION
+r0Tyres and Wheels~CHECK COND/INFLATION
+r0Suspension/Undercarriage~CHECK AND TEST
+r0Chocks and Tie-downs~REMOVE
+)
+(0Preflight - Left Wing
+r0Wheel Fairing~CHECK SECURITY/CRACKS
+r0Wheel and Brakes~CHECK CONDITION
+r0Wheel Strut~CHECK COND/CRACKS
+r0Leading Edge Condition~CHECK
+r0Taxi/Landing Light Lens~CHECK COND/CRACKS
+r0Fuel Vent (under wing)~CHECK UNOBSTRUCTED
+r0Wing Trailing Edge~CHECK CONDITION
+r0Aileron~CHECK SECUR/MOVEMENT
+r0Aileron Hng/Horn/Pushrod~CHECK COND/SECURITY
+r0Flap Hng/Horn/Pushrod~CHECK COND/SECURITY
+r0Wingtip~CHECK CONDITION
+r0Strobe/Nav Light and Lens~CHECK COND/CRACKS
+r0Pitot Tube~CHECK COND/REMOVE CVR
+)
+(0Before Engine Start
+r0Preflight Inspection~COMPLETE
+r0Emergency Equipment~ON BOARD
+r0Passenger Briefing~COMPLETE
+r0Seats and Harnesses~ADJUST AND SECURE
+r0Park Brake~ON
+)
+(0Engine Start
+r0Master Switch~ON
+r0EFIS Back-Up Battery~ON
+r0Magnetos / Ignition~ON (BOTH)
+r0Fuel Selector~EMPTIEST TANK
+r0Choke (cold engine)~PULL TO OPEN
+r0Throttle~CLOSED / CRACKED OPEN
+r0Propeller Area~CLEAR
+r0Starter~ENGAGE (MAX 10 SEC)
+n0Immediately after start-up -
+r0Choke~GRADUALLY RELEASE
+r0Throttle~+/- 2000 RPM
+r0Oil Pressure~CHECK (WITHIN 10 S)
+r0EFIS Switch~ON
+r0Avionics Master Switch~ON
+r0Warm Engine~2000 RPM THEN 2500 RPM
+r0Oil Temperature~WARM TO >50C
+)
+(0Taxi
+r0Fuel Selector~FULLEST TANK
+r0Flaps~UP
+r0Brakes~OFF (PARK BRAKE OFF)
+r0Controls~NEUTRAL OR INTO WIND
+r0Power and Brakes~AS REQUIRED
+r0Brakes~VERIFY AT TAXI START
+r0Instruments~VERIFY
+)
+(0Run Up & Pre-Takeoff
+r0Controls~FULL/FREE/CORRECT
+r0Trim~NEUTRAL
+r0Choke~OFF
+r0Flaps~AS REQ'D (TYP. 1 NOTCH)
+r0Fuel Quantity~CONFIRM
+r0Fuel Selector~FULLEST TANK
+r0Electric Fuel Pump~ON
+r0Circuit Breakers~ALL IN
+r0Instruments~VERIFY ALL
+r0Altimeter~SET QNH / QFE
+r0Switches~CHECK/SET AS REQ'D
+r0Magnetos~CHECK AT 4000 RPM
+r0Engine Parameters~VERIFY (TEMP/PRESS)
+r0Canopy~CLOSED AND LATCHED
+r0Safety Harnesses~ON AND TIGHT
+r0Parachute (if fitted)~REMOVE LOCK PIN
+)
+(0Take-off
+r0Throttle~FULL (MAX 5800 RPM)
+r0Engine Speed~VERIFY 5500-5800 RPM
+r0Instruments~WITHIN LIMITS
+r0Rotate~40 KIAS
+r0Airplane Lift-off~48 KIAS
+r0Flaps~UP (65 KIAS / 300 FT)
+r0Electric Fuel Pump~OFF (MIN 300 FT)
+r0Brakes~STOP WHEEL SPIN
+r0Climb~COMMENCE
+)
+(0Climb
+r0Throttle~MAX 5800 RPM (5 MIN)
+n0then 5500 RPM max continuous
+r0Airspeed~Vx 65 / Vy 74 KIAS
+n0or CRUISE CLIMB 75-90 KIAS
+r0Trim~AS REQUIRED
+r0Engine Parameters~VERIFY (TEMP/PRESS)
+)
+(0Cruise
+r0Throttle~AS REQUIRED
+r0Trim~AS REQUIRED
+r0Fuel~SWITCH EVERY HOUR
+)
+(0Descent
+r0ATIS / Weather~CHECKED
+r0Altimeter~SET
+r0Fuel Selector~FULLEST TANK
+r0Lights~AS REQUIRED
+r0Seatbelts~CHECKED
+r0Approach Brief~COMPLETE
+r0Throttle~AS REQUIRED
+r0Trim~AS REQUIRED
+)
+(0Approach
+r0Airspeed (long finals)~65-75 KIAS
+r0Airspeed (short finals)~65 KIAS OR MORE
+r0Electric Fuel Pump~ON
+r0Fuel Selector~FULLEST TANK
+r0Throttle~AS REQUIRED
+r0Wing Flaps~EXTEND AS REQUIRED
+r0Trim~AS NEEDED
+r0Brakes~OFF (PARK BRAKE OFF)
+)
+(0Before Landing
+r0Throttle~AS REQUIRED
+r0Airspeed~65 KIAS OR MORE
+r0Wing Flaps~EXTEND AS REQUIRED
+r0Trim~AS REQUIRED
+r0Brakes~OFF (PARK BRAKE OFF)
+r0Safety Harnesses~SECURE
+)
+(0Normal Landing
+r0Throttle~AS REQUIRED
+r0Controls~FLARE TO MIN SPEED
+r0Touchdown~MAINS FIRST
+r0Nose Wheel~GENTLY LOWER
+r0Brakes~APPLY AS NEEDED
+)
+(0After Landing
+r0Engine Speed~SET FOR TAXI
+r0Wing Flaps~RETRACT
+r0Electric Fuel Pump~OFF
+)
+(0Engine Shutdown
+r0Engine Speed~IDLE
+r0Park Brake~SET
+r0Instruments~WITHIN LIMITS
+r0Avionics Master Switch~OFF
+r0Electric Fuel Pump~OFF
+r0Magnetos / Ignition~OFF
+r0Electrical Switches~OFF
+r0EFIS~OFF (BATTERY B/U OFF)
+r0Master Switch~OFF
+r0Fuel Selector~OFF
+)
+(0Baulked / Rejected Landing
+r0Throttle~FULL (MAX 5800 RPM)
+r0Trim~AS REQUIRED
+r0Wing Flaps~RETRACT TO 50%
+n0then UP (65 KIAS, min. 300ft)
+r0Electric Fuel Pump~OFF (MIN 300 FT)
+r0Trim~ADJUST
+c0Complete circuit for new approach
+)
+>
+END

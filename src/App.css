@@ -207,7 +207,8 @@ body {
   color: var(--text);
   font-weight: 600;
   font-size: 14px;
-  width: 100%;
+  min-width: 0;
+  flex: 1;
   outline: none;
 }
 
@@ -218,6 +219,7 @@ body {
 .groupActions {
   display: flex;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .groupActions button {
@@ -226,6 +228,7 @@ body {
   color: var(--muted);
   cursor: pointer;
   font-size: 16px;
+  padding: 2px 4px;
   transition: color 0.15s;
 }
 
@@ -732,6 +735,50 @@ body {
     gap: 6px;
     padding: 6px 8px;
   }
+}
+
+/* ── New Menu Dropdown ─────────────────────────────────────────── */
+
+.new-menu-wrapper {
+  position: relative;
+}
+
+.new-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  min-width: 200px;
+  padding: 4px;
+}
+
+.new-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--fg);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.new-menu button:hover {
+  background: var(--hover);
+}
+
+.new-menu-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 8px;
 }
 
 /* ── Export Dialog ──────────────────────────────────────────────── */
