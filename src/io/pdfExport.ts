@@ -278,19 +278,21 @@ function renderGroupHeading(doc: jsPDF, name: string, y: number): number {
 // ── Checklist heading ───────────────────────────────────────────
 
 function renderChecklistHeading(doc: jsPDF, name: string, y: number): number {
-  y += 2;
+  y += 3;
 
   // Gray background strip
-  const h = FONT_SIZE.checklistName * 0.352778 + 2;
+  const textH = FONT_SIZE.checklistName * 0.352778;
+  const padV = 1.5;
+  const h = textH + padV * 2;
   doc.setFillColor(232, 232, 232);
-  doc.rect(M_LEFT, y - FONT_SIZE.checklistName * 0.352778 - 0.5, CONTENT_W, h, "F");
+  doc.rect(M_LEFT, y - textH - padV, CONTENT_W, h, "F");
 
   doc.setFontSize(FONT_SIZE.checklistName);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0);
   doc.text(name, M_LEFT + 1, y);
 
-  return y + 3;
+  return y + padV + 3;
 }
 
 // ── Item rendering ──────────────────────────────────────────────
@@ -322,7 +324,7 @@ function renderChallengeResponseItem(
   item: AceItem,
   x: number,
   y: number,
-  indent: number,
+  _indent: number,
 ): number {
   const responseText = item.response ?? "";
   const useCheckbox = item.type === "c";
@@ -382,16 +384,17 @@ function renderBannerItem(
   const lineH = FONT_SIZE.item * LINE_HEIGHT * 0.352778;
   const text = prefix + item.prompt;
 
-  // Amber background
-  const textW = Math.min(doc.getTextWidth(text) + 2, CONTENT_W);
+  // Amber background — with padding so it doesn't overlap adjacent elements
+  const padV = 1;
+  const textW = Math.min(doc.getTextWidth(text) + 3, CONTENT_W);
   doc.setFillColor(255, 243, 205);
-  doc.rect(x, y - lineH + 0.5, textW, lineH + 1, "F");
+  doc.rect(x, y - lineH - padV + 0.5, textW, lineH + padV * 2 + 0.5, "F");
 
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0);
   doc.text(text, x + 1, y);
 
-  return y + lineH + 1.5;
+  return y + lineH + padV + 1.5;
 }
 
 function renderNoteItem(doc: jsPDF, item: AceItem, x: number, y: number): number {
@@ -423,7 +426,7 @@ function renderPlainItem(
   item: AceItem,
   x: number,
   y: number,
-  indent: number,
+  _indent: number,
 ): number {
   doc.setFontSize(FONT_SIZE.item);
   doc.setFont("helvetica", "normal");
@@ -440,7 +443,7 @@ function renderPlainItem(
 
 // ── Height estimation (for keep-together logic) ─────────────────
 
-function estimateItemHeight(doc: jsPDF, item: AceItem): number {
+function estimateItemHeight(_doc: jsPDF, item: AceItem): number {
   const baseH = FONT_SIZE.item * LINE_HEIGHT * 0.352778 + 0.3;
   if (item.type === "w" || item.type === "a") return baseH + 1.5;
   if (item.type === "t") return FONT_SIZE.checklistName * LINE_HEIGHT * 0.352778 + 1.5;

@@ -17,18 +17,18 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 32, color: "var(--danger)" }}>
+        <div style={{ padding: 32, color: "var(--danger, #e5484d)" }}>
           <h2>Something went wrong</h2>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: 13, color: "var(--text)" }}>
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: 13, color: "var(--text, #1a1d23)" }}>
             {this.state.error.message}
           </pre>
           <button
             style={{
               marginTop: 16,
               padding: "8px 16px",
-              background: "var(--panel)",
-              color: "var(--text)",
-              border: "1px solid var(--border)",
+              background: "var(--panel, #ffffff)",
+              color: "var(--text, #1a1d23)",
+              border: "1px solid var(--border, #e2e4e9)",
               borderRadius: 8,
               cursor: "pointer",
             }}
