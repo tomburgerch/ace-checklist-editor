@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useEditor } from "../store/EditorContext";
 import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/parse";
 import { downloadBytes, downloadBlob } from "../io/download";
-import { importDocx } from "../io/docxImport";
 import { exportDocx } from "../io/docxExport";
 import { exportPdf } from "../io/pdfExport";
 import { ExportDialog } from "./ExportDialog";
@@ -105,21 +104,6 @@ export function TopBar() {
     e.target.value = "";
   };
 
-  const handleLoadDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!confirmIfDirty()) { e.target.value = ""; return; }
-    try {
-      const buf = await f.arrayBuffer();
-      const aceFile = await importDocx(buf);
-      const aceName = f.name.replace(/\.docx$/i, ".ace");
-      loadFile(aceFile, aceName);
-    } catch (err) {
-      alert("Failed to import DOCX: " + (err instanceof Error ? err.message : String(err)));
-    }
-    e.target.value = "";
-  };
-
   // ── Export handlers (open dialog instead of direct download) ──
 
   const openExportAce = useCallback(() => {
@@ -213,15 +197,6 @@ export function TopBar() {
               accept=".ace,application/octet-stream"
               style={{ display: "none" }}
               onChange={handleLoadAce}
-            />
-          </label>
-          <label className="btn">
-            Import .docx
-            <input
-              type="file"
-              accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              style={{ display: "none" }}
-              onChange={handleLoadDocx}
             />
           </label>
           <button className="btn" disabled={!ace} onClick={openExportAce}>
