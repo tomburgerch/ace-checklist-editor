@@ -601,3 +601,88 @@ body {
     padding: 6px 8px;
   }
 }
+
+/* ── Export Dialog ──────────────────────────────────────────────── */
+
+.export-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.export-dialog {
+  background: var(--panel2);
+  border: 1px solid #232b36;
+  border-radius: 10px;
+  padding: 24px;
+  min-width: 360px;
+  max-width: 480px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.export-dialog-title {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.export-dialog-field {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 20px;
+}
+
+.export-dialog-input {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid #232b36;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 8px 12px;
+  outline: none;
+}
+
+.export-dialog-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(78, 161, 255, 0.2);
+}
+
+.export-dialog-ext {
+  background: var(--panel);
+  border: 1px solid #232b36;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 8px 12px 8px 0;
+  user-select: none;
+}
+
+.export-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.export-dialog-actions .btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.export-dialog-actions .btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.export-dialog-actions .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
