@@ -4,6 +4,7 @@ import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/p
 import { downloadBytes, downloadBlob } from "../io/download";
 import { importDocx } from "../io/docxImport";
 import { exportDocx } from "../io/docxExport";
+import { exportPdf } from "../io/pdfExport";
 
 export function TopBar() {
   const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo } = useEditor();
@@ -93,6 +94,20 @@ export function TopBar() {
     }
   };
 
+  const handleExportPdf = async () => {
+    if (!ace || exporting) return;
+    setExporting(true);
+    try {
+      const blob = await exportPdf(ace);
+      const exportName = filename.replace(/\.[^.]+$/, "") + ".pdf";
+      downloadBlob(exportName, blob);
+    } catch (err) {
+      alert("Failed to export PDF: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <header className="topbar">
       <div className="title">Garmin .ACE Editor</div>
@@ -143,6 +158,9 @@ export function TopBar() {
         </button>
         <button className="btn" disabled={!ace || exporting} onClick={handleExportDocx}>
           {exporting ? "Exporting..." : "Export .docx"}
+        </button>
+        <button className="btn" disabled={!ace || exporting} onClick={handleExportPdf}>
+          {exporting ? "Exporting..." : "Export .pdf"}
         </button>
       </div>
     </header>
