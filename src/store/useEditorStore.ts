@@ -101,6 +101,10 @@ export type EditorStore = {
 
   // Dirty tracking
   dirty: boolean;
+
+  // UI state
+  showShortcuts: boolean;
+  toggleShortcuts: () => void;
 };
 
 const MAX_UNDO = 50;
@@ -121,6 +125,8 @@ export function useEditorStore(): EditorStore {
   });
   const [highlightItemId, setHighlightItemId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const toggleShortcuts = useCallback(() => setShowShortcuts((v) => !v), []);
 
   // Undo/redo stacks
   const [undoStack, setUndoStack] = useState<AceFile[]>([]);
@@ -491,5 +497,7 @@ export function useEditorStore(): EditorStore {
     redo,
     canUndo: undoStack.length > 0,
     canRedo: redoStack.length > 0,
+    showShortcuts,
+    toggleShortcuts,
   };
 }

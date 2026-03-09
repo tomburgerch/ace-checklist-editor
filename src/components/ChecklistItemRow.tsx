@@ -2,7 +2,14 @@ import { memo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { AceItemType } from "../ace/types";
+import { DEFAULT_CONSTRAINTS } from "../ace/types";
 import { useEditor } from "../store/EditorContext";
+
+function charCountClass(len: number, max: number): string {
+  if (len > max) return "char-count char-over";
+  if (len >= max * 0.8) return "char-count char-warn";
+  return "char-count";
+}
 
 type Props = {
   gi: number;
@@ -97,17 +104,25 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({ gi, ci, idx }: 
           onChange={(e) => setItemField(gi, ci, idx, "prompt", e.target.value)}
           aria-label="Item prompt"
         />
+        <span className={charCountClass(item.prompt.length, DEFAULT_CONSTRAINTS.maxPromptChars)}>
+          {item.prompt.length}/{DEFAULT_CONSTRAINTS.maxPromptChars}
+        </span>
       </div>
       <div className="cellRight">
         {item.response != null ? (
-          <input
-            className={"response" + (responseIssues.length > 0 ? " field-error" : "")}
-            value={item.response}
-            placeholder="Response..."
-            title={responseIssues.map((i) => i.message).join("\n") || undefined}
-            onChange={(e) => setItemField(gi, ci, idx, "response", e.target.value)}
-            aria-label="Item response"
-          />
+          <>
+            <input
+              className={"response" + (responseIssues.length > 0 ? " field-error" : "")}
+              value={item.response}
+              placeholder="Response..."
+              title={responseIssues.map((i) => i.message).join("\n") || undefined}
+              onChange={(e) => setItemField(gi, ci, idx, "response", e.target.value)}
+              aria-label="Item response"
+            />
+            <span className={charCountClass(item.response.length, DEFAULT_CONSTRAINTS.maxResponseChars)}>
+              {item.response.length}/{DEFAULT_CONSTRAINTS.maxResponseChars}
+            </span>
+          </>
         ) : (
           <span className="muted">—</span>
         )}

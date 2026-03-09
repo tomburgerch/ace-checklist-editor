@@ -4,7 +4,7 @@ import { encodeAceFile } from "../ace/parse";
 import { downloadBytes } from "../io/download";
 
 export function useKeyboardShortcuts() {
-  const { ace, filename, dirty, undo, redo } = useEditor();
+  const { ace, filename, dirty, undo, redo, toggleShortcuts } = useEditor();
 
   // Warn before closing with unsaved changes
   useEffect(() => {
@@ -50,9 +50,16 @@ export function useKeyboardShortcuts() {
         }
         return;
       }
+
+      // Ctrl+/ / Cmd+/ — Toggle shortcuts help
+      if (mod && e.key === "/") {
+        e.preventDefault();
+        toggleShortcuts();
+        return;
+      }
     };
 
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [ace, filename, undo, redo]);
+  }, [ace, filename, undo, redo, toggleShortcuts]);
 }

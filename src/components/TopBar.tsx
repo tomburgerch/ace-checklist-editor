@@ -4,7 +4,11 @@ import { parseAceBytesResult, encodeAceFile, createBlankAceFile } from "../ace/p
 import { downloadBytes, downloadBlob } from "../io/download";
 import { exportDocx } from "../io/docxExport";
 import { exportPdf } from "../io/pdfExport";
+import { exportFmd } from "../io/fmdExport";
+import { exportDynon } from "../io/dynonExport";
+import { exportMarkdown } from "../io/mdExport";
 import { ExportDialog } from "./ExportDialog";
+import { ShortcutsDialog } from "./ShortcutsDialog";
 
 const TEMPLATES = [
   { label: "Sling 4 TSi (POH)", file: "sling-4-tsi.ace" },
@@ -12,6 +16,15 @@ const TEMPLATES = [
   { label: "Sling 2 (POH)", file: "sling-2.ace" },
   { label: "Sling 4 (POH)", file: "sling-4.ace" },
   { label: "Sling 4 HW (POH)", file: "sling-4-hw.ace" },
+];
+
+const EXPORT_FORMATS = [
+  { label: ".ace (Garmin)", extension: ".ace" },
+  { label: ".fmd (ForeFlight)", extension: ".fmd" },
+  { label: ".txt (Dynon)", extension: ".txt" },
+  { label: ".md (Markdown)", extension: ".md" },
+  { label: ".pdf", extension: ".pdf" },
+  { label: ".docx", extension: ".docx" },
 ];
 
 type ExportDialogState = {
@@ -39,12 +52,14 @@ function applyTheme(theme: Theme) {
 }
 
 export function TopBar() {
-  const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo } = useEditor();
+  const { ace, filename, setFilename, loadFile, dirty, undo, redo, canUndo, canRedo, showShortcuts, toggleShortcuts } = useEditor();
   const [exporting, setExporting] = useState(false);
   const [exportDialog, setExportDialog] = useState<ExportDialogState>(null);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [showNewMenu, setShowNewMenu] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
   const newMenuRef = useRef<HTMLDivElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
 
   // Apply theme on mount and whenever it changes
   useEffect(() => {
@@ -70,6 +85,25 @@ export function TopBar() {
       document.removeEventListener("keydown", handleEscape);
     };
   }, [showNewMenu]);
+
+  // Close the Export menu when clicking outside
+  useEffect(() => {
+    if (!showExportMenu) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setShowExportMenu(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowExportMenu(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [showExportMenu]);
 
   const cycleTheme = () => {
     setTheme((prev) => {
@@ -152,7 +186,7 @@ export function TopBar() {
     e.target.value = "";
   };
 
-  // ── Export handlers (open dialog instead of direct download) ──
+  // ── Export handlers ──────────────────────────────────────────
 
   const openExportAce = useCallback(() => {
     if (!ace) return;
@@ -164,41 +198,49 @@ export function TopBar() {
     });
   }, [ace]);
 
-  const openExportDocx = useCallback(() => {
+  const openExport = (extension: string) => {
     if (!ace || exporting) return;
-    setExportDialog({
-      extension: ".docx",
-      handler: async (exportName: string) => {
-        setExporting(true);
-        try {
-          const blob = await exportDocx(ace);
-          downloadBlob(exportName, blob);
-        } catch (err) {
-          alert("Failed to export DOCX: " + (err instanceof Error ? err.message : String(err)));
-        } finally {
-          setExporting(false);
-        }
-      },
-    });
-  }, [ace, exporting]);
+    setShowExportMenu(false);
 
-  const openExportPdf = useCallback(() => {
-    if (!ace || exporting) return;
+    if (extension === ".ace") {
+      openExportAce();
+      return;
+    }
+
     setExportDialog({
-      extension: ".pdf",
+      extension,
       handler: async (exportName: string) => {
         setExporting(true);
         try {
-          const blob = await exportPdf(ace);
+          let blob: Blob;
+          switch (extension) {
+            case ".fmd":
+              blob = await exportFmd(ace);
+              break;
+            case ".txt":
+              blob = exportDynon(ace);
+              break;
+            case ".md":
+              blob = exportMarkdown(ace);
+              break;
+            case ".pdf":
+              blob = await exportPdf(ace);
+              break;
+            case ".docx":
+              blob = await exportDocx(ace);
+              break;
+            default:
+              return;
+          }
           downloadBlob(exportName, blob);
         } catch (err) {
-          alert("Failed to export PDF: " + (err instanceof Error ? err.message : String(err)));
+          alert(`Failed to export ${extension}: ` + (err instanceof Error ? err.message : String(err)));
         } finally {
           setExporting(false);
         }
       },
     });
-  }, [ace, exporting]);
+  };
 
   const handleExportConfirm = (fullName: string) => {
     const handler = exportDialog?.handler;
@@ -233,16 +275,19 @@ export function TopBar() {
                 />
                 <span className="filename-ext">.ace</span>
               </div>
+              <span className={`save-indicator${dirty ? " save-dirty" : ""}`}>
+                {dirty ? "Unsaved" : "Saved"}
+              </span>
             </>
           )}
-          <div className="new-menu-wrapper" ref={newMenuRef}>
+          <div className="dropdown-menu-wrapper" ref={newMenuRef}>
             <button className="btn" onClick={() => setShowNewMenu((v) => !v)} title="Create a new checklist">
               New ▾
             </button>
             {showNewMenu && (
-              <div className="new-menu">
+              <div className="dropdown-menu">
                 <button onClick={handleNewBlank}>Blank Checklist</button>
-                <div className="new-menu-divider" />
+                <div className="dropdown-menu-divider" />
                 {TEMPLATES.map((t) => (
                   <button key={t.file} onClick={() => handleLoadTemplate(t.file)}>
                     {t.label}
@@ -260,14 +305,32 @@ export function TopBar() {
               onChange={handleLoadAce}
             />
           </label>
-          <button className="btn" disabled={!ace} onClick={openExportAce}>
-            Export .ace
-          </button>
-          <button className="btn" disabled={!ace || exporting} onClick={openExportDocx}>
-            {exporting ? "Exporting..." : "Export .docx"}
-          </button>
-          <button className="btn" disabled={!ace || exporting} onClick={openExportPdf}>
-            {exporting ? "Exporting..." : "Export .pdf"}
+          <div className="dropdown-menu-wrapper" ref={exportMenuRef}>
+            <button
+              className="btn"
+              disabled={!ace || exporting}
+              onClick={() => setShowExportMenu((v) => !v)}
+              title="Export checklist"
+            >
+              {exporting ? "Exporting..." : "Export ▾"}
+            </button>
+            {showExportMenu && (
+              <div className="dropdown-menu">
+                {EXPORT_FORMATS.map((fmt) => (
+                  <button key={fmt.extension} onClick={() => openExport(fmt.extension)}>
+                    {fmt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button
+            className="theme-toggle"
+            onClick={toggleShortcuts}
+            title="Keyboard shortcuts"
+            aria-label="Keyboard shortcuts"
+          >
+            ?
           </button>
           <button
             className="theme-toggle"
@@ -286,6 +349,7 @@ export function TopBar() {
         onConfirm={handleExportConfirm}
         onCancel={handleExportCancel}
       />
+      <ShortcutsDialog open={showShortcuts} onClose={toggleShortcuts} />
     </>
   );
 }

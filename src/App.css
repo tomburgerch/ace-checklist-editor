@@ -543,6 +543,29 @@ body {
 }
 
 /* ── Inline field validation ── */
+.cellLeft,
+.cellRight {
+  display: flex;
+  flex-direction: column;
+}
+
+.char-count {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.char-count.char-warn {
+  color: var(--warn);
+}
+
+.char-count.char-over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .prompt.field-error,
 .response.field-error {
   border-bottom: 2px solid var(--danger);
@@ -737,13 +760,28 @@ body {
   }
 }
 
-/* ── New Menu Dropdown ─────────────────────────────────────────── */
+/* ── Save indicator ───────────────────────────────────────────── */
 
-.new-menu-wrapper {
+.save-indicator {
+  font-size: 11px;
+  color: var(--success);
+  font-weight: 500;
+  padding: 2px 6px;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.save-indicator.save-dirty {
+  color: var(--warn);
+}
+
+/* ── Dropdown Menus (New, Export) ──────────────────────────────── */
+
+.dropdown-menu-wrapper {
   position: relative;
 }
 
-.new-menu {
+.dropdown-menu {
   position: absolute;
   top: 100%;
   left: 0;
@@ -757,7 +795,7 @@ body {
   padding: 4px;
 }
 
-.new-menu button {
+.dropdown-menu button {
   display: block;
   width: 100%;
   padding: 8px 12px;
@@ -771,11 +809,11 @@ body {
   white-space: nowrap;
 }
 
-.new-menu button:hover {
+.dropdown-menu button:hover {
   background: var(--hover);
 }
 
-.new-menu-divider {
+.dropdown-menu-divider {
   height: 1px;
   background: var(--border);
   margin: 4px 8px;
@@ -866,4 +904,43 @@ body {
 .export-dialog-actions .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ── Shortcuts Dialog ─────────────────────────────────────────── */
+
+.shortcuts-dialog {
+  min-width: 320px;
+  max-width: 420px;
+}
+
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.shortcuts-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.shortcuts-table tr:last-child td {
+  border-bottom: none;
+}
+
+.shortcut-key {
+  display: inline-block;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-family: "Inter", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.shortcut-desc {
+  color: var(--muted);
 }
