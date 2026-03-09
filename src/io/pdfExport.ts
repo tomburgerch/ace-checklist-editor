@@ -183,6 +183,19 @@ function renderCoverPage(doc: jsPDF, file: AceFile) {
     align: "center",
   });
 
+  // Disclaimer
+  y += 14;
+  doc.setFontSize(7.5);
+  doc.setFont("helvetica", "italic");
+  doc.setTextColor(153);
+  doc.text(
+    "For reference only. Always verify against the official Pilot\u2019s Operating Handbook.",
+    PG_W / 2,
+    y,
+    { align: "center", maxWidth: CONTENT_W - 20 },
+  );
+  doc.setFont("helvetica", "normal");
+
   // Bottom info
   y = PG_H - M_BOTTOM - 10;
   doc.setFontSize(FONT_SIZE.coverDetail);
@@ -474,8 +487,12 @@ function renderFooter(doc: jsPDF, aircraftLabel: string, page: number, _total: n
   doc.setFont("helvetica", "normal");
   doc.setTextColor(102);
 
+  // Left: aircraft label + page number
   const footerText = aircraftLabel ? `${aircraftLabel}  ·  ${page}` : String(page);
-  doc.text(footerText, PG_W / 2, y, { align: "center" });
+  doc.text(footerText, M_LEFT, y);
+
+  // Right: generation credit
+  doc.text("ACE Editor", M_LEFT + CONTENT_W, y, { align: "right" });
 
   doc.setTextColor(0);
 }

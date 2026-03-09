@@ -255,7 +255,7 @@ export function TopBar() {
   return (
     <>
       <header className="topbar">
-        <div className="title">Garmin .ACE Editor</div>
+        <div className="title">Aviation Checklist Editor</div>
         <div className="actions">
           {ace && (
             <>

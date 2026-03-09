@@ -8,11 +8,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['vite.svg', 'templates/*.ace'],
+      includeAssets: ['icon-192.svg', 'templates/*.ace'],
       manifest: {
-        name: 'Garmin ACE Editor',
+        name: 'Aviation Checklist Editor (ACE)',
         short_name: 'ACE Editor',
-        description: 'Edit Garmin .ACE checklist files for aviation',
+        description: 'Create, edit, and export aviation checklists for Garmin, ForeFlight, Dynon, and more',
         theme_color: '#4f6ef7',
         background_color: '#f5f6f8',
         display: 'standalone',

@@ -50,7 +50,7 @@ export function ChecklistEditor() {
     return (
       <main className="main" role="main">
         <div className="canvas">
-          <h2>Garmin Checklist Editor</h2>
+          <h2>Aviation Checklist Editor</h2>
           <p>Load an .ace file or click <strong>New</strong> to start editing.</p>
         </div>
       </main>
