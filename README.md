@@ -1,4 +1,4 @@
-# ACE Checklist Editor
+# Aviation Checklist Editor (ACE)
 
 A browser-based editor for aircraft checklist files. Create, edit, validate, and export checklists for **Garmin** (G3X, G5, GI 275, etc.), **ForeFlight**, **Dynon SkyView**, and more — all from a single tool.
 
