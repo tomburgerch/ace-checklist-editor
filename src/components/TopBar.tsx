@@ -255,7 +255,12 @@ export function TopBar() {
   return (
     <>
       <header className="topbar">
-        <div className="title">Aviation Checklist Editor</div>
+        <div className="title">
+          <a href="https://wagyuwings.com" target="_blank" rel="noopener noreferrer">
+            <img src="/wagyu-wings-logo.png" alt="Wagyu Wings" />
+          </a>
+          Aviation Checklist Editor
+        </div>
         <div className="actions">
           {ace && (
             <>
