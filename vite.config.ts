@@ -8,24 +8,24 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon-192.svg', 'templates/*.ace'],
+      includeAssets: ['favicon.svg', 'wagyu-wings-logo.png', 'templates/*.ace'],
       manifest: {
-        name: 'Aviation Checklist Editor (ACE)',
+        name: 'Aviation Checklist Editor',
         short_name: 'ACE Editor',
-        description: 'Create, edit, and export aviation checklists for Garmin, ForeFlight, Dynon, and more',
-        theme_color: '#4f6ef7',
-        background_color: '#f5f6f8',
+        description: 'Aviation Checklist Editor — Create, edit, and export aviation checklists for Garmin, ForeFlight, Dynon, and more',
+        theme_color: '#111111',
+        background_color: '#f5f5f5',
         display: 'standalone',
         start_url: '/',
         icons: [
           {
-            src: 'icon-192.svg',
+            src: 'favicon.svg',
             sizes: '192x192',
             type: 'image/svg+xml',
             purpose: 'any',
           },
           {
-            src: 'icon-512.svg',
+            src: 'favicon.svg',
             sizes: '512x512',
             type: 'image/svg+xml',
             purpose: 'any maskable',
