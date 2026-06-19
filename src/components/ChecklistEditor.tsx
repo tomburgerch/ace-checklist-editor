@@ -74,7 +74,13 @@ export function ChecklistEditor() {
       (item.response ?? "").toLowerCase().includes(lowerSearch)
     );
 
-  const itemIds = selectedChecklist.items.map((it) => it.id);
+  // dnd-kit requires the SortableContext `items` id array to match the
+  // actually-rendered sortable nodes. When a filter is active only the
+  // filtered subset is rendered, so we must hand it the rendered ids — not
+  // the full list — otherwise collision detection / sorting reference rows
+  // that aren't on screen and a drag reorders the wrong items.
+  const renderedItemIds = filteredIndices.map(({ item }) => item.id);
+  const isFiltering = search.trim().length > 0;
 
   return (
     <main className="main" role="main">
@@ -105,11 +111,16 @@ export function ChecklistEditor() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Filter checklist items"
             />
+            {isFiltering && (
+              <p className="searchHint">
+                Drag-reordering only applies among the items shown by this filter.
+              </p>
+            )}
           </div>
         )}
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+          <SortableContext items={renderedItemIds} strategy={verticalListSortingStrategy}>
             <div className="items" role="list" aria-label="Checklist items">
               {selectedChecklist.items.length === 0 && (
                 <div className="emptyHint">No items in this checklist.</div>
