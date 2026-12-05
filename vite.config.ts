@@ -34,6 +34,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ace}'],
+        // The shared 404 page is served by Vercel for missing paths; precaching it would
+        // add about 137 KB to every install for a page the app shell never shows.
+        globIgnores: ['404.html'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
